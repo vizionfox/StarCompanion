@@ -111,6 +111,7 @@ function card(id, c) {
   const box = $(id), [one, two] = box.querySelectorAll('.lines span'), pic = box.querySelector('.badge');
   setText(one, c.one); setText(two, c.two);
   one.title = c.one; two.title = c.two;
+  box.querySelector('.foot').classList.toggle('crew', !!c.crew); // with a crew, the timer shares the line
   box.querySelector('.logo').title = c.hover || 'StarCompanion';
   const found = state.discord.badges.find((x) => x.key === c.badge), src = found && 'art/' + found.key + '.png';
   if (!found) pic.removeAttribute('src');
@@ -131,7 +132,7 @@ function draft() {
 
 function cards() {
   const d = draft(), crew = d.Crew > 0 && d.CrewMax >= d.Crew, two = d.Detail || (crew ? 'In a crew' : '');
-  card('card-mine', { one: d.Doing, two: two + (crew ? ` (${d.Crew} of ${d.CrewMax})` : ''), hover: d.Hover, badge: d.Badge });
+  card('card-mine', { one: d.Doing, two: two + (crew ? ` (${d.Crew} of ${d.CrewMax})` : ''), hover: d.Hover, badge: d.Badge, crew });
   const short = (d.Show === 'doing' && d.Doing) || (d.Show === 'detail' && two) || 'StarCompanion';
   const s = state.discord;
   const changed = d.Doing !== s.doing || d.Detail !== s.detail || d.Hover !== s.hover || d.Badge !== s.badge || d.Crew !== s.crew || d.CrewMax !== s.crew_max || d.Show !== s.show;

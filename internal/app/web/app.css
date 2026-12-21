@@ -79,15 +79,20 @@ legend { padding: 0; margin-bottom: 6px; color: var(--quiet); font-size: .92rem;
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pair input { min-width: 0; }
 /* Laid out like an activity on a Discord profile, in Discord's kind of type. */
-.card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px 14px; align-items: center; background: #17181c; border-radius: 8px; padding: 12px 14px 14px; margin-bottom: 10px; color: #f2f3f5; font: 14px/1.35 "gg sans", "Noto Sans", "Segoe UI", system-ui, sans-serif; }
+.card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 14px; align-items: center; background: #17181c; border-radius: 8px; padding: 12px 14px 14px; margin-bottom: 10px; color: #f2f3f5; font: 14px/1.35 "gg sans", "Noto Sans", "Segoe UI", system-ui, sans-serif; }
 .card p { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
-.card .art { position: relative; width: 72px; height: 72px; }
-.card .logo { width: 72px; height: 72px; border-radius: 8px; display: block; }
+.card .art { position: relative; width: 84px; height: 84px; }
+.card .logo { width: 84px; height: 84px; border-radius: 12px; display: block; }
 .card .badge { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #17181c; box-sizing: content-box; }
 .card .badge:not([src]) { display: none; }
 .card b, .card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card span:empty { display: none; }
-.card time { color: #55b87d; font-variant-numeric: tabular-nums; }
+.card .foot { display: grid; color: #a5a7ae; }
+.card .foot.crew { display: flex; align-items: center; gap: 5px; }
+.card .timer { display: flex; align-items: center; gap: 4px; color: #4fae76; flex: none; font-variant-numeric: tabular-nums; }
+.card svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
+.card .foot:not(.crew) .group { display: none; }
+.card .foot.crew .timer { margin-left: 5px; }
 
 #setup { margin-top: 32px; padding: 26px; background: var(--panel); display: grid; gap: 18px; }
 #setup h1 { font-size: 1.7rem; font-weight: 600; }
