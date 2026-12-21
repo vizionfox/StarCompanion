@@ -1,0 +1,6 @@
+* text=auto
+*.go text eol=lf
+*.ico binary
+*.syso binary
+/licenses/* -text
+/proto/** -text

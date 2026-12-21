@@ -1,0 +1,1133 @@
+{
+ "enums": {
+  "sc.game.telemetry.v1.ActorCrewRole": {
+   "0": "unspecified",
+   "1": "pilot",
+   "2": "gunner",
+   "3": "crew"
+  },
+  "sc.game.telemetry.v1.ActorLocomotionState": {
+   "0": "unspecified",
+   "1": "on_foot",
+   "2": "eva",
+   "3": "seated"
+  },
+  "sc.game.telemetry.v1.ActorOperatorMode": {
+   "0": "unspecified",
+   "1": "inactive",
+   "11": "salvage",
+   "2": "flight",
+   "3": "combat",
+   "4": "turret",
+   "5": "missile",
+   "6": "scanning",
+   "7": "mining",
+   "8": "quantum_navigation",
+   "9": "refuel"
+  },
+  "sc.game.telemetry.v1.Countermeasures.CountermeasureType": {
+   "0": "unspecified",
+   "1": "decoy",
+   "2": "noise"
+  },
+  "sc.game.telemetry.v1.GameEvent.GameEventType": {
+   "0": "unspecified",
+   "1": "actor_spawn",
+   "2": "actor_dead",
+   "3": "actor_enter_seat",
+   "4": "actor_leave_seat",
+   "5": "actor_respawn",
+   "6": "actor_downed"
+  },
+  "sc.game.telemetry.v1.GameState": {
+   "0": "unspecified",
+   "1": "front_end",
+   "2": "loading",
+   "3": "in_game"
+  },
+  "sc.game.telemetry.v1.QuantumTravelState": {
+   "0": "unspecified",
+   "1": "off",
+   "2": "idle",
+   "3": "aligning",
+   "4": "traveling",
+   "5": "cooldown"
+  },
+  "sc.game.telemetry.v1.TriggerGameActionStatus": {
+   "0": "unspecified",
+   "1": "ok",
+   "2": "unknown_action",
+   "3": "map_inactive",
+   "4": "rate_limited",
+   "5": "failed",
+   "6": "hold_not_allowed",
+   "7": "filtered"
+  },
+  "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState": {
+   "0": "unspecified",
+   "1": "nominal",
+   "2": "off",
+   "3": "minor_flashing",
+   "4": "minor_on",
+   "5": "major_flashing",
+   "6": "major_on"
+  },
+  "sc.game.telemetry.v1.VehicleComponentDeploymentState": {
+   "0": "unspecified",
+   "1": "retracted",
+   "2": "deploying",
+   "3": "deployed",
+   "4": "retracting"
+  },
+  "sc.game.telemetry.v1.VehicleDoorState.DoorLockState": {
+   "0": "unspecified",
+   "1": "unlocked",
+   "2": "locked"
+  },
+  "sc.game.telemetry.v1.VehicleDoorState.DoorOpenState": {
+   "0": "unspecified",
+   "1": "opened",
+   "2": "closed"
+  },
+  "sc.game.telemetry.v1.VehicleMasterMode": {
+   "0": "unspecified",
+   "1": "navigation",
+   "2": "scm",
+   "3": "stealth"
+  },
+  "sc.game.telemetry.v1.VehicleType": {
+   "0": "unspecified",
+   "1": "spaceship",
+   "2": "ground",
+   "3": "gravlev",
+   "4": "boat"
+  }
+ },
+ "messages": {
+  "sc.game.telemetry.v1.ActorContract": {
+   "1": {
+    "name": "revision",
+    "type": "uint32"
+   },
+   "2": {
+    "name": "details",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ContractDetails",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.ActorEnvironment": {
+   "1": {
+    "name": "external_temperature",
+    "type": "float"
+   },
+   "2": {
+    "name": "ambient_radiation_rate",
+    "type": "float"
+   },
+   "3": {
+    "name": "breathable_atmosphere",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.ActorFrame": {
+   "1": {
+    "name": "vitals",
+    "ref": "sc.game.telemetry.v1.ActorVitals",
+    "type": "message"
+   },
+   "2": {
+    "name": "state",
+    "ref": "sc.game.telemetry.v1.ActorState",
+    "type": "message"
+   },
+   "3": {
+    "name": "environment",
+    "ref": "sc.game.telemetry.v1.ActorEnvironment",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.ActorLocation": {
+   "1": {
+    "name": "hierarchy",
+    "ref": "sc.game.telemetry.v1.LocationName",
+    "repeated": true,
+    "type": "message"
+   },
+   "2": {
+    "name": "jurisdiction",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.LocationName",
+    "type": "message"
+   },
+   "3": {
+    "name": "armistice_zone",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.ActorState": {
+   "1": {
+    "name": "locomotion",
+    "ref": "sc.game.telemetry.v1.ActorLocomotionState",
+    "type": "enum"
+   },
+   "2": {
+    "name": "crew_role",
+    "ref": "sc.game.telemetry.v1.ActorCrewRole",
+    "type": "enum"
+   },
+   "3": {
+    "name": "seat_name",
+    "type": "string"
+   },
+   "4": {
+    "name": "uec_balance",
+    "type": "int64"
+   },
+   "5": {
+    "name": "operator_mode",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ActorOperatorMode",
+    "type": "enum"
+   },
+   "6": {
+    "name": "location",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ActorLocation",
+    "type": "message"
+   },
+   "7": {
+    "name": "tracked_contract",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ActorContract",
+    "type": "message"
+   },
+   "8": {
+    "name": "crime_stat",
+    "type": "uint32"
+   },
+   "9": {
+    "name": "player_name",
+    "type": "string"
+   }
+  },
+  "sc.game.telemetry.v1.ActorVitals": {
+   "1": {
+    "name": "health",
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "10": {
+    "name": "intoxication_level",
+    "type": "int32"
+   },
+   "2": {
+    "name": "oxygen",
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "3": {
+    "name": "hunger",
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "4": {
+    "name": "thirst",
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "5": {
+    "name": "body_temperature",
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "7": {
+    "name": "heart_rate",
+    "type": "float"
+   },
+   "8": {
+    "name": "gravity",
+    "type": "float"
+   },
+   "9": {
+    "name": "pressure",
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.Availability": {
+   "1": {
+    "name": "enabled",
+    "type": "bool"
+   },
+   "2": {
+    "name": "active",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.AxisFeedback": {
+   "1": {
+    "name": "resistance",
+    "type": "float"
+   },
+   "2": {
+    "name": "damping",
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.ContractDetails": {
+   "1": {
+    "name": "contract_id",
+    "type": "string"
+   },
+   "2": {
+    "name": "title",
+    "type": "string"
+   },
+   "3": {
+    "name": "giver_name",
+    "type": "string"
+   },
+   "4": {
+    "name": "current_objective",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ContractObjective",
+    "type": "message"
+   },
+   "5": {
+    "name": "objectives_completed",
+    "type": "uint32"
+   },
+   "6": {
+    "name": "objectives_total",
+    "type": "uint32"
+   },
+   "7": {
+    "name": "ends_at_unix_ms",
+    "optional": true,
+    "type": "int64"
+   }
+  },
+  "sc.game.telemetry.v1.ContractObjective": {
+   "1": {
+    "name": "text",
+    "type": "string"
+   }
+  },
+  "sc.game.telemetry.v1.Countermeasures": {
+   "1": {
+    "name": "type",
+    "ref": "sc.game.telemetry.v1.Countermeasures.CountermeasureType",
+    "type": "enum"
+   },
+   "2": {
+    "name": "amount",
+    "type": "uint32"
+   }
+  },
+  "sc.game.telemetry.v1.EventsFrame": {
+   "1": {
+    "name": "events",
+    "ref": "sc.game.telemetry.v1.GameEvent",
+    "repeated": true,
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.FeedbackAxes": {
+   "1": {
+    "name": "x",
+    "ref": "sc.game.telemetry.v1.AxisFeedback",
+    "type": "message"
+   },
+   "2": {
+    "name": "y",
+    "ref": "sc.game.telemetry.v1.AxisFeedback",
+    "type": "message"
+   },
+   "3": {
+    "name": "z",
+    "ref": "sc.game.telemetry.v1.AxisFeedback",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.ForceFeedbackFrame": {
+   "2": {
+    "name": "angular",
+    "ref": "sc.game.telemetry.v1.FeedbackAxes",
+    "type": "message"
+   },
+   "3": {
+    "name": "linear",
+    "ref": "sc.game.telemetry.v1.FeedbackAxes",
+    "type": "message"
+   },
+   "4": {
+    "name": "gunfire",
+    "type": "float"
+   },
+   "5": {
+    "name": "stick_shaker",
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.FrameHeader": {
+   "1": {
+    "name": "sequence",
+    "type": "uint64"
+   },
+   "2": {
+    "name": "game_time_unix_ms",
+    "type": "int64"
+   }
+  },
+  "sc.game.telemetry.v1.GameDebugInfo": {
+   "1": {
+    "name": "fps",
+    "type": "float"
+   },
+   "10": {
+    "name": "shard_id",
+    "optional": true,
+    "type": "string"
+   },
+   "11": {
+    "name": "shard_name",
+    "optional": true,
+    "type": "string"
+   },
+   "2": {
+    "name": "frame_time_ms",
+    "type": "float"
+   },
+   "3": {
+    "name": "main_thread_ms",
+    "type": "float"
+   },
+   "4": {
+    "name": "render_thread_ms",
+    "type": "float"
+   },
+   "5": {
+    "name": "gpu_ms",
+    "optional": true,
+    "type": "float"
+   },
+   "6": {
+    "name": "vram",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VideoMemory",
+    "type": "message"
+   },
+   "7": {
+    "name": "network",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.NetworkStats",
+    "type": "message"
+   },
+   "8": {
+    "name": "server",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.ServerPerformance",
+    "type": "message"
+   },
+   "9": {
+    "name": "universe_time_unix_ms",
+    "type": "int64"
+   }
+  },
+  "sc.game.telemetry.v1.GameEvent": {
+   "1": {
+    "name": "type",
+    "ref": "sc.game.telemetry.v1.GameEvent.GameEventType",
+    "type": "enum"
+   }
+  },
+  "sc.game.telemetry.v1.GameFrame": {
+   "1": {
+    "name": "state",
+    "ref": "sc.game.telemetry.v1.GameState",
+    "type": "enum"
+   },
+   "2": {
+    "name": "menu_open",
+    "type": "bool"
+   },
+   "3": {
+    "name": "game_mode",
+    "type": "string"
+   },
+   "5": {
+    "name": "debug",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.GameDebugInfo",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.Gauge": {
+   "1": {
+    "name": "current",
+    "type": "float"
+   },
+   "2": {
+    "name": "max",
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.ListTriggerableActionsRequest": {},
+  "sc.game.telemetry.v1.ListTriggerableActionsResponse": {
+   "1": {
+    "name": "actions",
+    "ref": "sc.game.telemetry.v1.TriggerableAction",
+    "repeated": true,
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.LocationName": {
+   "1": {
+    "name": "id",
+    "type": "string"
+   },
+   "2": {
+    "name": "display_name",
+    "type": "string"
+   }
+  },
+  "sc.game.telemetry.v1.NetworkStats": {
+   "1": {
+    "name": "ping_ms",
+    "type": "float"
+   },
+   "2": {
+    "name": "packet_loss_percent",
+    "type": "float"
+   },
+   "3": {
+    "name": "bits_per_second_in",
+    "type": "uint32"
+   },
+   "4": {
+    "name": "bits_per_second_out",
+    "type": "uint32"
+   }
+  },
+  "sc.game.telemetry.v1.ServerPerformance": {
+   "1": {
+    "name": "fps",
+    "type": "float"
+   },
+   "2": {
+    "name": "min_frame_time_ms",
+    "type": "float"
+   },
+   "3": {
+    "name": "max_frame_time_ms",
+    "type": "float"
+   },
+   "4": {
+    "name": "hitch_count",
+    "type": "uint32"
+   }
+  },
+  "sc.game.telemetry.v1.TelemetryStreamRequest": {},
+  "sc.game.telemetry.v1.TelemetryStreamResponse": {
+   "1": {
+    "name": "header",
+    "ref": "sc.game.telemetry.v1.FrameHeader",
+    "type": "message"
+   },
+   "3": {
+    "name": "vehicle",
+    "ref": "sc.game.telemetry.v1.VehicleFrame",
+    "type": "message"
+   },
+   "4": {
+    "name": "weapons",
+    "ref": "sc.game.telemetry.v1.WeaponsFrame",
+    "type": "message"
+   },
+   "5": {
+    "name": "events",
+    "ref": "sc.game.telemetry.v1.EventsFrame",
+    "type": "message"
+   },
+   "6": {
+    "name": "actor",
+    "ref": "sc.game.telemetry.v1.ActorFrame",
+    "type": "message"
+   },
+   "7": {
+    "name": "force_feedback",
+    "ref": "sc.game.telemetry.v1.ForceFeedbackFrame",
+    "type": "message"
+   },
+   "8": {
+    "name": "turret",
+    "ref": "sc.game.telemetry.v1.TurretFrame",
+    "type": "message"
+   },
+   "9": {
+    "name": "game",
+    "ref": "sc.game.telemetry.v1.GameFrame",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.TriggerGameActionRequest": {
+   "1": {
+    "name": "action_name",
+    "type": "string"
+   },
+   "2": {
+    "name": "hold_ms",
+    "optional": true,
+    "type": "uint32"
+   }
+  },
+  "sc.game.telemetry.v1.TriggerGameActionResponse": {
+   "1": {
+    "name": "status",
+    "ref": "sc.game.telemetry.v1.TriggerGameActionStatus",
+    "type": "enum"
+   },
+   "2": {
+    "name": "message",
+    "type": "string"
+   }
+  },
+  "sc.game.telemetry.v1.TriggerableAction": {
+   "1": {
+    "name": "action_name",
+    "type": "string"
+   },
+   "2": {
+    "name": "category",
+    "type": "string"
+   },
+   "3": {
+    "name": "holdable",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.TurretFrame": {
+   "1": {
+    "name": "light_amplification",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleAnnunciator": {
+   "1": {
+    "name": "pwr",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "10": {
+    "name": "misl",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "2": {
+    "name": "wpn",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "3": {
+    "name": "thr",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "4": {
+    "name": "shld",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "5": {
+    "name": "cool",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "6": {
+    "name": "qdrv",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "7": {
+    "name": "radr",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "8": {
+    "name": "prox",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   },
+   "9": {
+    "name": "hit",
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator.AnnunciatorState",
+    "type": "enum"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleDoorState": {
+   "1": {
+    "name": "open_state",
+    "ref": "sc.game.telemetry.v1.VehicleDoorState.DoorOpenState",
+    "type": "enum"
+   },
+   "2": {
+    "name": "lock_state",
+    "ref": "sc.game.telemetry.v1.VehicleDoorState.DoorLockState",
+    "type": "enum"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleFlight": {
+   "1": {
+    "name": "state",
+    "ref": "sc.game.telemetry.v1.VehicleFlightState",
+    "type": "message"
+   },
+   "2": {
+    "name": "settings",
+    "ref": "sc.game.telemetry.v1.VehicleFlightSettings",
+    "type": "message"
+   },
+   "3": {
+    "name": "instruments",
+    "ref": "sc.game.telemetry.v1.VehicleFlightInstruments",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleFlightInstruments": {
+   "1": {
+    "name": "speed",
+    "type": "float"
+   },
+   "10": {
+    "name": "heading",
+    "type": "float"
+   },
+   "2": {
+    "name": "hydrogen_fuel",
+    "type": "float"
+   },
+   "3": {
+    "name": "quantum_fuel",
+    "optional": true,
+    "type": "float"
+   },
+   "4": {
+    "name": "g_meter",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.Gauge",
+    "type": "message"
+   },
+   "5": {
+    "name": "boost",
+    "ref": "sc.game.telemetry.v1.VehicleThrusterBoost",
+    "type": "message"
+   },
+   "6": {
+    "name": "altitude",
+    "optional": true,
+    "type": "float"
+   },
+   "7": {
+    "name": "radar_altitude",
+    "type": "float"
+   },
+   "8": {
+    "name": "vertical_speed_indicator",
+    "type": "float"
+   },
+   "9": {
+    "name": "atmospheric_density",
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleFlightSettings": {
+   "1": {
+    "name": "ifcs_coupled",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "10": {
+    "name": "ifcs_stability",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "11": {
+    "name": "ifcs_core",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "12": {
+    "name": "advanced_hud_enabled_scm",
+    "type": "bool"
+   },
+   "13": {
+    "name": "advanced_hud_enabled_nav",
+    "type": "bool"
+   },
+   "14": {
+    "name": "advanced_hud_labels",
+    "type": "bool"
+   },
+   "15": {
+    "name": "course_prediction",
+    "type": "bool"
+   },
+   "16": {
+    "name": "ifcs_wind_compensation",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "17": {
+    "name": "ifcs_g_safe_disabled_by_boost",
+    "type": "bool"
+   },
+   "18": {
+    "name": "ifcs_command_behaviour",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "19": {
+    "name": "flight_light_amplification",
+    "type": "bool"
+   },
+   "2": {
+    "name": "ifcs_esp",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "3": {
+    "name": "ifcs_gravity_compensation",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "4": {
+    "name": "ifcs_g_safe",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "5": {
+    "name": "ifcs_cruise_mode",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "6": {
+    "name": "ifcs_spacebreak_enables_boost",
+    "type": "bool"
+   },
+   "7": {
+    "name": "ifcs_speed_limiter",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "8": {
+    "name": "ifcs_proximity_assist",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   },
+   "9": {
+    "name": "ifcs_proximity_assist_landing",
+    "ref": "sc.game.telemetry.v1.Availability",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleFlightState": {
+   "1": {
+    "name": "is_landed",
+    "type": "bool"
+   },
+   "2": {
+    "name": "gear",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleComponentDeploymentState",
+    "type": "enum"
+   },
+   "3": {
+    "name": "vtol",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleComponentDeploymentState",
+    "type": "enum"
+   },
+   "4": {
+    "name": "transformation",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleComponentDeploymentState",
+    "type": "enum"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleFrame": {
+   "2": {
+    "name": "state",
+    "ref": "sc.game.telemetry.v1.VehicleState",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleMasterModeState": {
+   "1": {
+    "name": "mode",
+    "ref": "sc.game.telemetry.v1.VehicleMasterMode",
+    "type": "enum"
+   },
+   "2": {
+    "name": "spooled",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.VehiclePowerState": {
+   "1": {
+    "name": "powerplants",
+    "type": "bool"
+   },
+   "2": {
+    "name": "engines",
+    "type": "bool"
+   },
+   "3": {
+    "name": "weapons",
+    "type": "bool"
+   },
+   "4": {
+    "name": "coolers",
+    "type": "bool"
+   },
+   "5": {
+    "name": "life_support",
+    "type": "bool"
+   },
+   "6": {
+    "name": "gravity_generators",
+    "type": "bool"
+   },
+   "7": {
+    "name": "sensors",
+    "type": "bool"
+   },
+   "8": {
+    "name": "shield_generators",
+    "type": "bool"
+   },
+   "9": {
+    "name": "shield_emitters",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleQuantumTravel": {
+   "1": {
+    "name": "state",
+    "ref": "sc.game.telemetry.v1.QuantumTravelState",
+    "type": "enum"
+   },
+   "2": {
+    "name": "spool_ratio",
+    "type": "float"
+   },
+   "3": {
+    "name": "calibration_ratio",
+    "type": "float"
+   },
+   "4": {
+    "name": "destination",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.LocationName",
+    "type": "message"
+   },
+   "5": {
+    "name": "eta_seconds",
+    "optional": true,
+    "type": "float"
+   },
+   "6": {
+    "name": "remaining_distance_m",
+    "optional": true,
+    "type": "double"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleShields": {
+   "1": {
+    "name": "level",
+    "type": "float"
+   },
+   "2": {
+    "name": "faces",
+    "repeated": true,
+    "type": "float"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleState": {
+   "1": {
+    "name": "name",
+    "type": "string"
+   },
+   "10": {
+    "name": "shields",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleShields",
+    "type": "message"
+   },
+   "11": {
+    "name": "health",
+    "optional": true,
+    "type": "float"
+   },
+   "12": {
+    "name": "master_mode",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleMasterModeState",
+    "type": "message"
+   },
+   "13": {
+    "name": "quantum_travel",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleQuantumTravel",
+    "type": "message"
+   },
+   "2": {
+    "name": "class_name",
+    "type": "string"
+   },
+   "3": {
+    "name": "manufacturer",
+    "type": "string"
+   },
+   "4": {
+    "name": "type",
+    "ref": "sc.game.telemetry.v1.VehicleType",
+    "type": "enum"
+   },
+   "5": {
+    "name": "lights_enabled",
+    "type": "bool"
+   },
+   "6": {
+    "name": "doors",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleDoorState",
+    "type": "message"
+   },
+   "7": {
+    "name": "annunciators",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleAnnunciator",
+    "type": "message"
+   },
+   "8": {
+    "name": "flight",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehicleFlight",
+    "type": "message"
+   },
+   "9": {
+    "name": "power",
+    "optional": true,
+    "ref": "sc.game.telemetry.v1.VehiclePowerState",
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.VehicleThrusterBoost": {
+   "1": {
+    "name": "engaged",
+    "type": "bool"
+   },
+   "2": {
+    "name": "output",
+    "type": "float"
+   },
+   "3": {
+    "name": "reserves",
+    "type": "float"
+   },
+   "4": {
+    "name": "critical",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.VideoMemory": {
+   "1": {
+    "name": "used_mb",
+    "type": "uint32"
+   },
+   "2": {
+    "name": "budget_mb",
+    "type": "uint32"
+   }
+  },
+  "sc.game.telemetry.v1.WeaponState": {
+   "1": {
+    "name": "name",
+    "type": "string"
+   },
+   "2": {
+    "name": "is_powered",
+    "type": "bool"
+   },
+   "3": {
+    "name": "ready_to_fire",
+    "type": "bool"
+   },
+   "4": {
+    "name": "contained_in_preset",
+    "type": "bool"
+   }
+  },
+  "sc.game.telemetry.v1.WeaponsFrame": {
+   "1": {
+    "name": "settings",
+    "ref": "sc.game.telemetry.v1.WeaponsSettings",
+    "type": "message"
+   },
+   "2": {
+    "name": "preset_index",
+    "type": "uint32"
+   },
+   "3": {
+    "name": "preset_name",
+    "type": "string"
+   },
+   "4": {
+    "name": "weapons",
+    "ref": "sc.game.telemetry.v1.WeaponState",
+    "repeated": true,
+    "type": "message"
+   },
+   "5": {
+    "name": "countermeasures",
+    "ref": "sc.game.telemetry.v1.Countermeasures",
+    "repeated": true,
+    "type": "message"
+   }
+  },
+  "sc.game.telemetry.v1.WeaponsSettings": {
+   "1": {
+    "name": "fallback_convergence_distance",
+    "type": "bool"
+   },
+   "2": {
+    "name": "magnified_ui",
+    "type": "bool"
+   },
+   "3": {
+    "name": "precision_lines",
+    "type": "bool"
+   },
+   "4": {
+    "name": "staggered_fire",
+    "type": "bool"
+   },
+   "5": {
+    "name": "use_lag_pips",
+    "type": "bool"
+   },
+   "6": {
+    "name": "use_single_pips",
+    "type": "bool"
+   },
+   "7": {
+    "name": "use_fading_pips",
+    "type": "bool"
+   },
+   "8": {
+    "name": "gimbals_locked",
+    "type": "bool"
+   }
+  }
+ }
+}

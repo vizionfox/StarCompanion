@@ -1,0 +1,97 @@
+# StarCompanion
+
+A free Windows companion app for Star Citizen. It reads the game's official
+local telemetry and shows what you're doing, your ship's instruments and your
+stats.
+
+This project is unofficial and independent. It is neither endorsed nor
+supported by Roberts Space Industries or Cloud Imperium Games.
+
+## What it does
+
+- Says what you're doing in plain words: flying, quantum travel, EVA, on foot,
+  in a turret, downed.
+- Shows your location, ship, speed, fuel, shields, hull and vital signs.
+- Draws your session as a strip of activities, and adds up time per ship and
+  place, quantum jumps, top speed, deaths and more.
+- Shows a Discord status that you pick or write yourself.
+- Lists every live value the game sends, under **All live data**.
+
+## Set up
+
+1. Download the ZIP from
+   [Releases](https://github.com/vizionfox/StarCompanion/releases), unpack it
+   and start `StarCompanion.exe`. The program isn't code-signed, so Windows
+   may warn you about an unknown publisher.
+2. In Star Citizen, open **Options > Comms, FOIP, VR & Head Tracking** and
+   scroll to the end.
+3. Set **Game Telemetry** to **Yes**. Leave **Local Services Access** on
+   **Local Only** and **Game Telemetry Actions** on **No**.
+4. Click **Game Telemetry Passphrase** to copy it, and paste it into
+   StarCompanion.
+
+Closing the window ends the program.
+
+### Discord
+
+Create an application named `StarCompanion` at
+[discord.com/developers](https://discord.com/developers/applications), copy its
+Application ID, and paste it under **Settings**. The ID isn't a secret.
+
+Your ship and location don't go to Discord. [Why](docs/discord.md).
+
+## Limits
+
+- Needs Star Citizen Alpha 5.0 and Windows 10 or later. A game patch can change
+  the telemetry and break the app until it is updated.
+- The game doesn't name the ship while you're a passenger, so neither can
+  StarCompanion.
+- The game sends no event for being revived. StarCompanion infers it from your
+  health or from taking a seat.
+- StarCompanion only reads. It never triggers game actions, changes game files
+  or touches the game's memory.
+
+## Your data
+
+| Data | Where it goes | How to delete it |
+|---|---|---|
+| Telemetry | Stays in memory on your PC | Close the app |
+| Stats | `%AppData%\StarCompanion\stats.json` | **Settings > Delete all stats** |
+| Passphrase | `%AppData%\StarCompanion\config.json`, encrypted for your Windows account | **Settings > Forget passphrase** |
+| The Discord status you write, and play time | The Discord app, if you turn it on; [Discord's privacy policy](https://discord.com/privacy) applies | Turn it off |
+
+There is no server, account, analytics or update check. For support or privacy
+questions, open an [issue](https://github.com/vizionfox/StarCompanion/issues).
+Don't put your passphrase in one.
+
+## Build
+
+You need Go 1.24 or later. There are no other dependencies.
+
+```
+go test ./...
+go build -ldflags "-H=windowsgui" -o dist/StarCompanion.exe .
+```
+
+To work without the game, run `python tools/mock_game.py` and use the
+passphrase `test-passphrase`.
+
+To release, run these in PowerShell with the new version number. The ZIP must
+contain the licence files. The last command needs the
+[GitHub CLI](https://cli.github.com).
+
+```
+go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=0.1.0" -o dist/StarCompanion.exe .
+Compress-Archive -Force dist/StarCompanion.exe, README.md, LICENSE, licenses dist/StarCompanion-0.1.0-windows.zip
+gh release create v0.1.0 dist/StarCompanion-0.1.0-windows.zip --title "StarCompanion 0.1.0" --notes "Unofficial and independent. Neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games."
+```
+
+After a game patch, replace the files in `proto/` with those of the matching
+[SDK release](https://github.com/cig-oss/starcitizen-sdk/releases) and run
+`python tools/gen_schema.py`.
+
+## Licence
+
+StarCompanion's code is under the [MIT licence](LICENSE). The telemetry schemas
+belong to Cloud Imperium Games and have [their own terms](licenses/README.md).
+Star Citizen is a trademark of Cloud Imperium Games.

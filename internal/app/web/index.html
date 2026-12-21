@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarCompanion</title>
+<link rel="icon" href="icon.ico">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <strong>StarCompanion</strong>
+  <span id="link" role="status"></span>
+  <button id="open-settings">Settings</button>
+</header>
+
+<main>
+  <section id="setup" hidden>
+    <h1>Connect to your game</h1>
+    <ol>
+      <li>In Star Citizen, open Options, then Comms, FOIP, VR &amp; Head Tracking, and scroll to the end.</li>
+      <li>Set Game Telemetry to Yes. Leave Local Services Access on Local Only.</li>
+      <li>Click Game Telemetry Passphrase to copy it, then paste it here.</li>
+    </ol>
+    <form id="setup-form">
+      <label>Telemetry passphrase <input type="password" name="passphrase" maxlength="130" autocomplete="off" required></label>
+      <button class="primary">Connect</button>
+      <p class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="now">
+    <h1 id="headline"></h1>
+    <ol id="route" aria-label="Where you are"></ol>
+    <div id="strip" role="img"></div>
+    <ul id="legend"></ul>
+  </section>
+
+  <section id="instruments" aria-label="Instruments"></section>
+
+  <div class="columns">
+    <section>
+      <div class="bar">
+        <h2>Stats</h2>
+        <div class="switch" role="group" aria-label="Period">
+          <button data-period="session" aria-pressed="true">This session</button>
+          <button data-period="all_time" aria-pressed="false">All time</button>
+        </div>
+      </div>
+      <dl id="totals"></dl>
+      <div class="lists">
+        <div><h3>Ships</h3><ul id="ships" class="rank"></ul></div>
+        <div><h3>Places</h3><ul id="places" class="rank"></ul></div>
+      </div>
+    </section>
+
+    <section id="discord">
+      <h2>Discord</h2>
+      <p id="discord-note" role="status"></p>
+      <form id="discord-form">
+        <label class="check"><input type="checkbox" name="on"> Show my status on Discord</label>
+        <label>What you're doing <input name="doing" maxlength="128" placeholder="Hauling cargo"></label>
+        <div id="ideas" aria-label="Ideas"></div>
+        <label>More detail <input name="detail" maxlength="128" placeholder="Room for one more"></label>
+        <button class="primary">Save status</button>
+        <p class="error" role="alert"></p>
+      </form>
+      <h3>Automatic status preview</h3>
+      <div id="card"><b id="card-one"></b><span id="card-two"></span></div>
+      <p class="quiet">Only you can see this preview. CIG's terms keep telemetry on your PC unless its documentation permits sharing, so friends see the status you write above.</p>
+    </section>
+  </div>
+
+  <details id="raw">
+    <summary>All live data</summary>
+    <div id="tree"></div>
+  </details>
+</main>
+
+<footer>This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. <span id="version"></span></footer>
+
+<dialog id="settings">
+  <form id="settings-form">
+    <h2>Settings</h2>
+    <label>Telemetry passphrase <input type="password" name="passphrase" maxlength="130" autocomplete="off"></label>
+    <p class="quiet" id="pass-note"></p>
+    <label>Telemetry port <input name="port" inputmode="numeric" size="6"></label>
+    <label>Discord application ID <input name="id" inputmode="numeric" autocomplete="off"></label>
+    <p class="quiet">Create an application named StarCompanion at discord.com/developers and copy its Application ID.</p>
+    <p class="error" role="alert"></p>
+    <div class="bar"><button class="primary">Save settings</button><button type="button" id="close-settings">Close</button></div>
+    <hr>
+    <div class="bar"><button type="button" id="forget">Forget passphrase</button><button type="button" id="clear">Delete all stats</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

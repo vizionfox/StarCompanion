@@ -1,0 +1,17 @@
+# Builds
+/dist/
+*.exe
+*.zip
+
+# Game data and personal files never belong in this repository
+config.json
+stats.json
+running.json
+*.unreadable
+*.log
+*.jsonl
+*.capture
+[Uu][Ss][Ee][Rr].cfg
+/captures/
+/logbackups/
+.env
