@@ -70,8 +70,8 @@ func Load(path string) *Tracker {
 // or a reconnect doesn't count as play.
 const maxGap = 2 * time.Second
 
-// Add counts one frame.
-func (t *Tracker) Add(f telemetry.Msg, now activity.Now, at time.Time) {
+// Add counts one frame. fell tells whether the player just went down in it.
+func (t *Tracker) Add(f telemetry.Msg, now activity.Now, fell bool, at time.Time) {
 	seq, _ := f.Msg("header").Num("sequence")
 	if !t.last.IsZero() && seq == t.sequence {
 		return // the same frame again
@@ -105,12 +105,12 @@ func (t *Tracker) Add(f telemetry.Msg, now activity.Now, at time.Time) {
 			s.Places[now.Place] += dt
 		}
 		for _, e := range f.Msg("events").List("events") {
-			switch e.Str("type") {
-			case "actor_dead":
+			if e.Str("type") == "actor_dead" {
 				s.Deaths++
-			case "actor_downed":
-				s.Downs++
 			}
+		}
+		if fell {
+			s.Downs++
 		}
 		if jumping && !t.travelling {
 			s.QuantumJumps++

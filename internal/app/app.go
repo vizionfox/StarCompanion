@@ -45,7 +45,8 @@ type App struct {
 	now      activity.Now
 	life     activity.Life
 	contract telemetry.ContractCache
-	gen      int // rises with each reconnect, so late frames are dropped
+	recent   []gameEvent // the latest ones, for All live data
+	gen      int         // rises with each reconnect, so late frames are dropped
 
 	discordNote string
 	gameSince   time.Time
@@ -58,6 +59,11 @@ type App struct {
 	key        string
 	host       string
 	assets     embed.FS
+}
+
+type gameEvent struct {
+	Time string `json:"time"`
+	Type string `json:"type"`
 }
 
 // Run starts the program and returns when the player closes its window.
@@ -161,9 +167,17 @@ func (a *App) onFrame(f telemetry.Msg, at time.Time) {
 		a.advanced = at
 	}
 	a.contract.Apply(f)
-	a.life = a.life.Next(f)
+	var fell bool
+	a.life, fell = a.life.Next(f)
+	for _, e := range f.Msg("events").List("events") {
+		if a.frame != nil && seq == old {
+			break // the same frame again
+		}
+		a.recent = append(a.recent, gameEvent{at.Format("15:04:05"), e.Str("type")})
+		a.recent = a.recent[max(0, len(a.recent)-12):]
+	}
 	a.now = activity.Describe(f, a.life)
-	a.tracker.Add(f, a.now, at)
+	a.tracker.Add(f, a.now, fell, at)
 	a.frame, a.frameAt = f, at
 }
 
@@ -294,7 +308,7 @@ func (a *App) snapshot() ([]byte, error) {
 	}
 	return json.Marshal(map[string]any{
 		"version": a.Version, "link": link, "problem": a.problem,
-		"now": a.now, "frame": a.frame, "stats": a.tracker,
+		"now": a.now, "frame": a.frame, "events": a.recent, "stats": a.tracker,
 		"discord": map[string]any{"on": a.cfg.DiscordOn, "id": a.cfg.DiscordID, "doing": a.cfg.Doing,
 			"detail": a.cfg.Detail, "hover": a.cfg.Hover, "badge": a.cfg.Badge, "crew": a.cfg.Crew,
 			"crew_max": a.cfg.CrewMax, "show": a.cfg.Show, "badges": discord.Badges, "note": a.discordNote, "since": since},

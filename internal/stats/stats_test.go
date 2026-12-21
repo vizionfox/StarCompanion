@@ -18,7 +18,7 @@ func TestTracker(t *testing.T) {
 	add := func(seq, speed float64, qt string, gap time.Duration) {
 		at = at.Add(gap)
 		tr.Add(m{"header": m{"sequence": seq}, "vehicle": m{"state": m{"quantum_travel": m{"state": qt},
-			"flight": m{"instruments": m{"speed": speed}}}}}, fly, at)
+			"flight": m{"instruments": m{"speed": speed}}}}}, fly, seq == 2, at)
 	}
 	add(1, 100, "idle", 0)
 	add(2, 200, "idle", time.Second)
@@ -27,7 +27,7 @@ func TestTracker(t *testing.T) {
 	add(4, 1e8, "traveling", time.Second)
 	add(5, 50, "idle", time.Hour) // a break isn't play time
 	s := tr.Session
-	if s.TopSpeed != 200 || s.QuantumJumps != 1 || s.Ships["Aurora"] != 4 {
+	if s.TopSpeed != 200 || s.QuantumJumps != 1 || s.Downs != 1 || s.Ships["Aurora"] != 4 {
 		t.Errorf("%+v", s)
 	}
 	if err := tr.Save(); err != nil {

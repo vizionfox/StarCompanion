@@ -58,8 +58,8 @@ Your ship and location don't go to Discord. [Why](docs/discord.md).
   the telemetry and break the app until it is updated.
 - The game doesn't name the ship while you're a passenger, so neither can
   StarCompanion.
-- The game sends no event for being revived. StarCompanion infers it from your
-  health or from taking a seat.
+- The game doesn't say when you are down. StarCompanion goes by your health
+  reaching 0, and by it coming back.
 - StarCompanion only reads. It never triggers game actions, changes game files
   or touches the game's memory.
 

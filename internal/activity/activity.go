@@ -36,38 +36,49 @@ type Now struct {
 	Badge    string   `json:"badge"` // picture for the card, see assets/discord
 }
 
-// Life is what the player's last life event left them in.
-type Life int
+// Life follows the player through being downed, revived, dying and respawning.
+//
+// While the player is down, the live game reports 0 health and still calls them
+// on foot. It sends no event for a revive, so health decides both.
+type Life struct {
+	down, dead bool
+	up         bool // has had health since the last spawn
+	empty      bool // has had none since dying
+}
 
-const (
-	Alive Life = iota
-	Downed
-	Dead
-)
-
-// Next returns the life state after the events in frame.
-func (l Life) Next(frame telemetry.Msg) Life {
+// Next returns the life state after frame, and whether the player just went down.
+func (l Life) Next(frame telemetry.Msg) (next Life, fell bool) {
+	if frame.Msg("game").Str("state") == "front_end" {
+		return Life{}, false
+	}
 	for _, e := range frame.Msg("events").List("events") {
 		switch e.Str("type") {
-		case "actor_downed":
-			l = Downed
 		case "actor_dead":
-			l = Dead
+			l = Life{dead: true}
 		case "actor_spawn", "actor_respawn":
-			l = Alive
+			l = Life{}
 		}
 	}
-	// The game sends no event for being revived. Taking a seat or having at
-	// least half health again is the closest sign of it.
-	if l == Downed {
-		health := frame.Msg("actor", "vitals", "health")
-		cur, _ := health.Num("current")
-		full, _ := health.Num("max")
-		if frame.Msg("actor", "state").Str("locomotion") == "seated" || (full > 0 && cur >= full/2) {
-			l = Alive
-		}
+	health := frame.Msg("actor", "vitals", "health")
+	cur, _ := health.Num("current")
+	if full, _ := health.Num("max"); full <= 0 {
+		return l, false
 	}
-	return l
+	switch {
+	case cur > 0 && l.dead:
+		// Health can lag behind the death event, so only health that comes back
+		// after running out means a new life.
+		if l.empty {
+			l = Life{up: true}
+		}
+	case cur > 0:
+		l.down, l.up = false, true
+	case l.dead:
+		l.empty = true
+	case !l.down:
+		l.down, fell = true, l.up
+	}
+	return l, fell
 }
 
 var badges = map[Kind]string{Foot: "foot", EVA: "eva", Flying: "flying", Driving: "driving",
@@ -110,11 +121,11 @@ func describe(f telemetry.Msg, life Life) Now {
 			n.Ship = strings.ReplaceAll(v.Str("class_name"), "_", " ")
 		}
 	}
-	switch life {
-	case Dead:
+	switch {
+	case life.dead:
 		n.Kind, n.Headline = Down, "Dead, waiting to respawn"
 		return n
-	case Downed:
+	case life.down:
 		n.Kind, n.Headline = Down, "Down and needing rescue"
 		return n
 	}

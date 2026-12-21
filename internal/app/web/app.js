@@ -97,6 +97,13 @@ function tree(frame) {
     }
     deep.forEach(([t, x]) => walk(t, x));
   };
+  out.push(el('h4', 'Latest game events'));
+  for (const e of [...(state.events || [])].reverse()) {
+    const p = el('p');
+    p.append(el('span', e.time), el('b', nice(e.type)));
+    out.push(p);
+  }
+  if (!state.events) out.push(el('p', 'None since StarCompanion started'));
   walk('', frame);
   return out;
 }

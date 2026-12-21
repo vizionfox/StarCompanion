@@ -64,9 +64,9 @@ def frame(n, el):
     if scene == 6:
         s.locomotion = t.ACTOR_LOCOMOTION_STATE_EVA
     if scene == 7:
-        v.health.current = 5
-        if first:
-            r.events.events.add(type=t.GameEvent.GAME_EVENT_TYPE_ACTOR_DOWNED)
+        v.health.current = 0  # the live game still says on foot
+    if scene == 8:
+        v.health.current = 0
     if scene == 8 and first:
         r.events.events.add(type=t.GameEvent.GAME_EVENT_TYPE_ACTOR_DEAD)
     if scene in (0, 2) and first:
