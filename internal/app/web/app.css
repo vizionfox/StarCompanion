@@ -87,8 +87,8 @@ legend { padding: 0; margin-bottom: 6px; color: var(--quiet); font-size: .92rem;
 .card .badge:not([src]) { display: none; }
 .card b, .card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card span:empty { display: none; }
-.card .foot { display: grid; color: #a5a7ae; }
-.card .foot.crew { display: flex; align-items: center; gap: 5px; }
+.card .foot { display: grid; }
+.card .foot.crew { color: #a5a7ae; display: flex; align-items: center; gap: 5px; }
 .card .timer { display: flex; align-items: center; gap: 4px; color: #4fae76; flex: none; font-variant-numeric: tabular-nums; }
 .card svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
 .card .foot:not(.crew) .group { display: none; }
