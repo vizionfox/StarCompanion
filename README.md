@@ -1,4 +1,13 @@
+<img src="assets/discord/logo.png" alt="" width="120">
+
 # StarCompanion
+
+[![Latest version](https://img.shields.io/github/v/release/vizionfox/StarCompanion?style=for-the-badge&labelColor=27343b&color=ffc552&label=version)](https://github.com/vizionfox/StarCompanion/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/vizionfox/StarCompanion/total?style=for-the-badge&labelColor=27343b&color=93cf8b)](https://github.com/vizionfox/StarCompanion/releases)
+[![For Star Citizen Alpha 5.0](https://img.shields.io/badge/for_Star_Citizen-Alpha_5.0-6fc0dd?style=for-the-badge&labelColor=27343b)](#set-up)
+[![Windows 10 and later](https://img.shields.io/badge/Windows-10_or_later-b9a2f2?style=for-the-badge&labelColor=27343b)](#limits)
+[![Code under the MIT licence](https://img.shields.io/badge/code-MIT-e2a47e?style=for-the-badge&labelColor=27343b)](LICENSE)
+[![Unofficial project](https://img.shields.io/badge/project-unofficial-f0828e?style=for-the-badge&labelColor=27343b)](#licence)
 
 A free Windows companion app for Star Citizen. It reads the game's official
 local telemetry and shows what you're doing, your ship's instruments and your
