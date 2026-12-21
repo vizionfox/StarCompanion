@@ -7,6 +7,7 @@
 package discord
 
 import (
+	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -17,17 +18,57 @@ import (
 	"time"
 )
 
-// Status is text the player chose or typed.
+// Status is a card that the player chose or typed.
 type Status struct {
-	Doing  string
-	Detail string
-	Since  time.Time
+	Doing   string // first line
+	Detail  string // second line
+	Hover   string // hover text on the logo
+	Badge   string // key of a Badge, or ""
+	Crew    int    // people in the crew, 0 to leave it out
+	CrewMax int
+	Show    string // short status: "doing", "detail" or "name"
+	Since   time.Time
+}
+
+func (s Status) activity(party string) map[string]any {
+	a := map[string]any{"type": 0, "timestamps": map[string]any{"start": s.Since.Unix()}}
+	art := map[string]any{"large_image": artURL + "logo.png", "large_text": "StarCompanion"}
+	if t := clip(s.Hover); t != "" {
+		art["large_text"] = t
+	}
+	if b := FindBadge(s.Badge); b != nil {
+		art["small_image"], art["small_text"] = artURL+b.Key+".png", b.Label
+	}
+	a["assets"] = art
+	doing, detail := clip(s.Doing), clip(s.Detail)
+	if s.Crew > 0 && s.CrewMax >= s.Crew {
+		a["party"] = map[string]any{"id": party, "size": []int{s.Crew, s.CrewMax}}
+		if detail == "" {
+			detail = "In a crew" // Discord puts the count after the second line
+		}
+	}
+	if doing != "" {
+		a["details"] = doing
+	}
+	if detail != "" {
+		a["state"] = detail
+	}
+	switch {
+	case s.Show == "doing" && doing != "":
+		a["status_display_type"] = 2
+	case s.Show == "detail" && detail != "":
+		a["status_display_type"] = 1
+	default:
+		a["status_display_type"] = 0
+	}
+	return a
 }
 
 // Client is a connection to the Discord app.
 type Client struct {
-	conn io.ReadWriteCloser
-	n    int
+	conn  io.ReadWriteCloser
+	n     int
+	party string // Discord treats people with the same id as one group
 }
 
 // ErrNotRunning means that no Discord app answered.
@@ -42,7 +83,7 @@ func Connect(appID string) (*Client, error) {
 		if err != nil {
 			continue
 		}
-		c := &Client{conn: conn}
+		c := &Client{conn: conn, party: "starcompanion-" + rand.Text()}
 		if _, err := c.call(0, map[string]any{"v": 1, "client_id": appID}); err != nil {
 			c.Close()
 			return nil, err
@@ -56,14 +97,7 @@ func Connect(appID string) (*Client, error) {
 func (c *Client) Set(s *Status) error {
 	args := map[string]any{"pid": os.Getpid()}
 	if s != nil {
-		a := map[string]any{"timestamps": map[string]any{"start": s.Since.Unix()}}
-		if t := clip(s.Doing); t != "" {
-			a["details"] = t
-		}
-		if t := clip(s.Detail); t != "" {
-			a["state"] = t
-		}
-		args["activity"] = a
+		args["activity"] = s.activity(c.party)
 	}
 	c.n++
 	_, err := c.call(1, map[string]any{"cmd": "SET_ACTIVITY", "args": args, "nonce": strconv.Itoa(c.n)})

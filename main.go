@@ -5,7 +5,7 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
 	"os"
 	"path/filepath"
 
@@ -15,13 +15,13 @@ import (
 
 var version = "dev"
 
-//go:embed assets/icon.ico
-var icon []byte
+//go:embed assets/icon.ico assets/discord/*.png
+var assets embed.FS
 
 func main() {
 	dir, err := os.UserConfigDir()
 	if err == nil {
-		err = app.Run(version, filepath.Join(dir, "StarCompanion"), icon)
+		err = app.Run(version, filepath.Join(dir, "StarCompanion"), assets)
 	}
 	if err != nil {
 		winsys.Alert("StarCompanion stopped: " + err.Error())

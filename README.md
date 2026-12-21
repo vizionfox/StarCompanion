@@ -14,7 +14,8 @@ supported by Roberts Space Industries or Cloud Imperium Games.
 - Shows your location, ship, speed, fuel, shields, hull and vital signs.
 - Draws your session as a strip of activities, and adds up time per ship and
   place, quantum jumps, top speed, deaths and more.
-- Shows a Discord status that you pick or write yourself.
+- Shows a Discord card that you set up yourself, with a badge, two lines, a crew
+  count and a live preview.
 - Lists every live value the game sends, under **All live data**.
 
 ## Set up
@@ -58,7 +59,7 @@ Your ship and location don't go to Discord. [Why](docs/discord.md).
 | Telemetry | Stays in memory on your PC | Close the app |
 | Stats | `%AppData%\StarCompanion\stats.json` | **Settings > Delete all stats** |
 | Passphrase | `%AppData%\StarCompanion\config.json`, encrypted for your Windows account | **Settings > Forget passphrase** |
-| The Discord status you write, and play time | The Discord app, if you turn it on; [Discord's privacy policy](https://discord.com/privacy) applies | Turn it off |
+| The Discord card you set up, and play time | The Discord app, if you turn it on; [Discord's privacy policy](https://discord.com/privacy) applies | Turn it off |
 
 There is no server, account, analytics or update check. For support or privacy
 questions, open an [issue](https://github.com/vizionfox/StarCompanion/issues).
@@ -94,4 +95,5 @@ After a game patch, replace the files in `proto/` with those of the matching
 
 StarCompanion's code is under the [MIT licence](LICENSE). The telemetry schemas
 belong to Cloud Imperium Games and have [their own terms](licenses/README.md).
+The Discord badges use Material Design Icons by Pictogrammers, under Apache 2.0.
 Star Citizen is a trademark of Cloud Imperium Games.

@@ -19,13 +19,18 @@ type config struct {
 	DiscordID string `json:"discord_application_id"`
 	Doing     string `json:"discord_doing"`
 	Detail    string `json:"discord_detail"`
+	Hover     string `json:"discord_hover"`
+	Badge     string `json:"discord_badge"`
+	Crew      int    `json:"discord_crew"`
+	CrewMax   int    `json:"discord_crew_max"`
+	Show      string `json:"discord_show"`
 
 	passphrase string
 	path       string
 }
 
 func loadConfig(dir string) config {
-	c := config{path: filepath.Join(dir, "config.json")}
+	c := config{Show: "doing", path: filepath.Join(dir, "config.json")}
 	if b, err := os.ReadFile(c.path); err == nil {
 		if json.Unmarshal(b, &c) != nil {
 			_ = os.Rename(c.path, c.path+".unreadable")

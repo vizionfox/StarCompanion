@@ -18,7 +18,7 @@ const rebuild = (id, data, make) => {
 };
 
 history.replaceState(null, '', '/');
-let state = null, period = 'session', filled = false;
+let state = null, period = 'session', filled = false, badge = '';
 
 const KINDS = {
   flying: 'Flying', quantum: 'Quantum travel', driving: 'Driving', turret: 'Turret', eva: 'EVA',
@@ -29,7 +29,6 @@ const LINKS = {
   rejected: 'Passphrase rejected. Copy the current one from the game options.',
   frozen: 'The game has stopped updating its telemetry', failed: 'Problem: ',
 };
-const IDEAS = ['Flying', 'Mining', 'Salvaging', 'Hauling cargo', 'Bounty hunting', 'On an EVA', 'Exploring', 'Looking for crew'];
 
 const num = (v, digits = 0) => v.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits });
 const time = (s) => {
@@ -107,6 +106,41 @@ function rank(id, map, empty) {
   rebuild(id, top, () => top.length ? top.map(([n, t]) => { const li = el('li'); li.append(el('span', n), el('span', t)); return li; }) : [el('li', empty)]);
 }
 
+// One Discord card. Discord cuts long lines, so hovering shows the whole text.
+function card(id, c) {
+  const box = $(id), [one, two] = box.querySelectorAll('.lines span'), pic = box.querySelector('.badge');
+  setText(one, c.one); setText(two, c.two);
+  one.title = c.one; two.title = c.two;
+  box.querySelector('.logo').title = c.hover || 'StarCompanion';
+  const found = state.discord.badges.find((x) => x.key === c.badge), src = found && 'art/' + found.key + '.png';
+  if (!found) pic.removeAttribute('src');
+  else if (pic.getAttribute('src') !== src) pic.src = src;
+  pic.title = found ? found.label : '';
+  const t = state.discord.since ? Math.max(0, Math.floor(Date.now() / 1000 - state.discord.since)) : 0;
+  const pad = (n) => String(n).padStart(2, '0');
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
+  setText(box.querySelector('time'), (h ? h + ':' + pad(m) : m) + ':' + pad(t % 60));
+}
+
+// What the form holds now, saved or not, so the card follows the typing.
+function draft() {
+  const d = $('discord-form').elements;
+  return { On: d.on.checked, Doing: d.doing.value.trim(), Detail: d.detail.value.trim(), Hover: d.hover.value.trim(), Badge: badge,
+    Crew: Math.floor(Number(d.crew.value)) || 0, CrewMax: Math.floor(Number(d.crew_max.value)) || 0, Show: d.show.value };
+}
+
+function cards() {
+  const d = draft(), crew = d.Crew > 0 && d.CrewMax >= d.Crew, two = d.Detail || (crew ? 'In a crew' : '');
+  card('card-mine', { one: d.Doing, two: two + (crew ? ` (${d.Crew} of ${d.CrewMax})` : ''), hover: d.Hover, badge: d.Badge });
+  const short = (d.Show === 'doing' && d.Doing) || (d.Show === 'detail' && two) || 'StarCompanion';
+  const s = state.discord;
+  const changed = d.Doing !== s.doing || d.Detail !== s.detail || d.Hover !== s.hover || d.Badge !== s.badge || d.Crew !== s.crew || d.CrewMax !== s.crew_max || d.Show !== s.show;
+  setText($('card-short'), `Short status: ${short}.` + (changed ? ' Not saved yet.' : ''));
+  for (const b of $('badges').children) b.setAttribute('aria-pressed', b.dataset.key === badge);
+  const live = !!state.frame, now = state.now;
+  card('card-auto', live ? { one: now.headline, two: now.place || now.seat || '', hover: now.ship, badge: now.badge } : { one: 'Waiting for the game', two: '' });
+}
+
 function render() {
   const s = state;
   $('link').dataset.state = s.link;
@@ -137,17 +171,33 @@ function render() {
   rank('ships', t.ships, 'Take a pilot seat to start this list.');
   rank('places', t.places, 'Places appear once you spawn.');
 
-  setText($('card-one'), live ? now.headline : 'Star Citizen');
-  setText($('card-two'), live ? now.place || (now.seat || '') : 'Waiting for the game');
-  setText($('discord-note'), { live: 'Your status is on Discord now.', off: 'Not sharing anything.' }[s.discord.note] || s.discord.note || '');
+  setText($('discord-note'), { live: 'Your card is on Discord now.', off: 'Not sharing anything.' }[s.discord.note] || s.discord.note || '');
   setText($('version'), 'Version ' + s.version);
   setText($('pass-note'), s.settings.passphrase_saved ? 'Saved, encrypted for your Windows account. Leave empty to keep it.' : s.settings.has_passphrase ? 'Kept until you close StarCompanion.' : 'Not set.');
   if ($('raw').open && live) $('tree').replaceChildren(...tree(s.frame));
   if (!filled) {
     filled = true;
-    const d = $('discord-form').elements;
-    d.on.checked = s.discord.on; d.doing.value = s.discord.doing; d.detail.value = s.discord.detail;
+    const d = $('discord-form').elements, c = s.discord;
+    d.on.checked = c.on; d.doing.value = c.doing; d.detail.value = c.detail; d.hover.value = c.hover;
+    d.crew.value = c.crew || ''; d.crew_max.value = c.crew_max || ''; d.show.value = c.show;
+    badge = c.badge;
+    $('badges').append(...c.badges.map((x) => {
+      const b = el('button'), i = el('img');
+      b.type = 'button'; b.title = x.label; b.dataset.key = x.key; b.setAttribute('aria-label', x.label);
+      i.src = 'art/' + x.key + '.png'; i.alt = '';
+      b.append(i);
+      b.onclick = () => {
+        // Replace the first line only if it is empty or another suggestion.
+        const line = d.doing.value.trim();
+        const suggested = !line || c.badges.some((y) => y.text === line);
+        if (badge === x.key) badge = '';
+        else { badge = x.key; if (suggested) d.doing.value = x.text; }
+        cards();
+      };
+      return b;
+    }));
   }
+  cards();
 }
 
 async function send(path, body, form) {
@@ -162,9 +212,9 @@ async function send(path, body, form) {
   if (err) err.textContent = problem[0].toUpperCase() + problem.slice(1) + (/[.!]$/.test(problem) ? '' : '.');
   return false;
 }
-const saveDiscord = (form, id) => {
-  const d = $('discord-form').elements;
-  return send('/discord', { On: d.on.checked, ID: id, Doing: d.doing.value, Detail: d.detail.value }, form);
+const saveDiscord = (form, card) => {
+  const c = state.discord;
+  return send('/discord', { On: c.on, ID: c.id, Doing: c.doing, Detail: c.detail, Hover: c.hover, Badge: c.badge, Crew: c.crew, CrewMax: c.crew_max, Show: c.show, ...card }, form);
 };
 
 $('setup-form').onsubmit = async (e) => {
@@ -172,14 +222,9 @@ $('setup-form').onsubmit = async (e) => {
   const f = e.target.elements;
   if (await send('/passphrase', { Passphrase: f.passphrase.value, Port: state.settings.port }, e.target)) f.passphrase.value = '';
 };
-$('discord-form').onsubmit = (e) => { e.preventDefault(); saveDiscord(e.target, state.discord.id); };
-$('discord-form').elements.on.onchange = () => saveDiscord($('discord-form'), state.discord.id);
-for (const idea of IDEAS) {
-  const b = el('button', idea);
-  b.type = 'button';
-  b.onclick = () => { $('discord-form').elements.doing.value = idea; saveDiscord($('discord-form'), state.discord.id); };
-  $('ideas').append(b);
-}
+$('discord-form').onsubmit = (e) => { e.preventDefault(); saveDiscord(e.target, draft()); };
+$('discord-form').oninput = () => { if (state) cards(); };
+$('discord-form').elements.on.onchange = (e) => saveDiscord($('discord-form'), { On: e.target.checked });
 for (const b of document.querySelectorAll('[data-period]')) b.onclick = () => {
   period = b.dataset.period;
   document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -195,7 +240,7 @@ $('settings-form').onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target.elements, port = Number(f.port.value);
   if ((f.passphrase.value || port !== state.settings.port) && !await send('/passphrase', { Passphrase: f.passphrase.value, Port: port || 0 }, e.target)) return;
-  if (await saveDiscord(e.target, f.id.value)) $('settings').close();
+  if (await saveDiscord(e.target, { ID: f.id.value })) $('settings').close();
 };
 $('forget').onclick = async () => { if (await send('/forget', {}, $('settings-form'))) $('settings').close(); };
 $('clear').onclick = async () => {

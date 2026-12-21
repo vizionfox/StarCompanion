@@ -12,8 +12,12 @@ StarCompanion treats it the same way.
 
 What Discord gets for now:
 
-- the status that you pick or write
+- the card that you set up: badge, two lines, hover text, crew count and short
+  status
 - the time since StarCompanion saw the game start
+
+Discord loads the logo and badges in `assets/discord` from this repository. Don't
+rename or remove them, because released versions point to them.
 
 `internal/discord` accepts only text from the player, and `App.presence` never
 reads a telemetry frame. If CIG permits the transfer, the place to connect

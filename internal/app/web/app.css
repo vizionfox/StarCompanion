@@ -57,23 +57,37 @@ h3 { font-size: 1rem; font-weight: 600; color: var(--quiet); margin: 22px 0 6px;
 form { display: grid; gap: 12px; }
 label { display: grid; gap: 4px; color: var(--quiet); font-size: .92rem; }
 label.check { display: flex; gap: 10px; align-items: center; color: var(--ink); font-size: 1rem; }
-input { font: inherit; font-size: 1rem; color: var(--ink); background: var(--hull); border: 1px solid #73868f; border-radius: 3px; padding: 8px 10px; }
+input, select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--hull); border: 1px solid #73868f; border-radius: 3px; padding: 8px 10px; }
 input::placeholder { color: #93a4aa; }
 input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--signal); }
 button { font: inherit; color: var(--ink); background: transparent; border: 1px solid #73868f; border-radius: 3px; padding: 7px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
 button.primary { background: var(--signal); border-color: var(--signal); color: #26190a; justify-self: start; }
-button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 .switch { display: flex; }
 .switch button { border-radius: 0; margin-left: -1px; }
 .switch button[aria-pressed=true] { background: var(--ink); color: var(--hull); }
 #discord { background: var(--panel); padding: 22px; align-self: start; }
 #discord-note { color: var(--quiet); margin: 4px 0 14px; }
-#ideas { display: flex; flex-wrap: wrap; gap: 6px; }
-#ideas button { padding: 3px 10px; font-size: .9rem; }
-#card { border-left: 4px solid var(--signal); padding: 4px 0 4px 14px; margin-bottom: 10px; }
-#card b, #card span { display: block; font-weight: 500; }
-#card span { color: var(--quiet); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; color: var(--quiet); font-size: .92rem; }
+#badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 8px; }
+#badges button { padding: 0; border: 0; border-radius: 50%; width: 36px; height: 36px; }
+#badges img { display: block; width: 36px; height: 36px; border-radius: 50%; }
+#badges button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+#badges button:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair input { min-width: 0; }
+/* Laid out like an activity on a Discord profile, in Discord's kind of type. */
+.card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px 14px; align-items: center; background: #17181c; border-radius: 8px; padding: 12px 14px 14px; margin-bottom: 10px; color: #f2f3f5; font: 14px/1.35 "gg sans", "Noto Sans", "Segoe UI", system-ui, sans-serif; }
+.card p { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
+.card .art { position: relative; width: 72px; height: 72px; }
+.card .logo { width: 72px; height: 72px; border-radius: 8px; display: block; }
+.card .badge { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #17181c; box-sizing: content-box; }
+.card .badge:not([src]) { display: none; }
+.card b, .card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card span:empty { display: none; }
+.card time { color: #55b87d; font-variant-numeric: tabular-nums; }
 
 #setup { margin-top: 32px; padding: 26px; background: var(--panel); display: grid; gap: 18px; }
 #setup h1 { font-size: 1.7rem; font-weight: 600; }

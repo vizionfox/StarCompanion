@@ -57,11 +57,11 @@ type App struct {
 	leftAt     time.Time
 	key        string
 	host       string
-	icon       []byte
+	assets     embed.FS
 }
 
 // Run starts the program and returns when the player closes its window.
-func Run(version, dir string, icon []byte) error {
+func Run(version, dir string, assets embed.FS) error {
 	lock := filepath.Join(dir, "running.json")
 	if reopen(lock) {
 		return nil
@@ -76,7 +76,7 @@ func Run(version, dir string, icon []byte) error {
 	if _, err := rand.Read(raw); err != nil {
 		return err
 	}
-	a := &App{Version: version, icon: icon, cfg: loadConfig(dir), tracker: stats.Load(filepath.Join(dir, "stats.json")),
+	a := &App{Version: version, assets: assets, cfg: loadConfig(dir), tracker: stats.Load(filepath.Join(dir, "stats.json")),
 		ctx: ctx, quit: quit, key: hex.EncodeToString(raw), host: ln.Addr().String(), leftAt: time.Now().Add(time.Minute)}
 
 	url := "http://" + a.host + "/?key=" + a.key
@@ -221,7 +221,8 @@ func (a *App) presence() {
 		}
 		a.mu.Lock()
 		on, appID, since := a.cfg.DiscordOn, a.cfg.DiscordID, a.gameSince
-		s := discord.Status{Doing: a.cfg.Doing, Detail: a.cfg.Detail, Since: since}
+		s := discord.Status{Doing: a.cfg.Doing, Detail: a.cfg.Detail, Hover: a.cfg.Hover, Badge: a.cfg.Badge,
+			Crew: a.cfg.Crew, CrewMax: a.cfg.CrewMax, Show: a.cfg.Show, Since: since}
 		a.mu.Unlock()
 
 		note := ""
@@ -245,7 +246,7 @@ func (a *App) presence() {
 				continue
 			}
 		}
-		want := fmt.Sprint(s.Doing, "\x00", s.Detail, "\x00", s.Since.Unix())
+		want := fmt.Sprintf("%q", []any{s.Doing, s.Detail, s.Hover, s.Badge, s.Crew, s.CrewMax, s.Show, s.Since.Unix()})
 		// Discord drops updates that come faster than about one in 15 seconds.
 		if c != nil && (want == shown || time.Since(sentAt) < 15*time.Second) && time.Since(sentAt) < time.Minute {
 			continue
@@ -286,11 +287,16 @@ func (a *App) snapshot() ([]byte, error) {
 	if a.status == telemetry.Connected && time.Since(a.advanced) > 3*time.Second {
 		link = "frozen"
 	}
+	var since int64 // when the game was first seen running, for the play time
+	if !a.gameSince.IsZero() {
+		since = a.gameSince.Unix()
+	}
 	return json.Marshal(map[string]any{
 		"version": a.Version, "link": link, "problem": a.problem,
 		"now": a.now, "frame": a.frame, "stats": a.tracker,
 		"discord": map[string]any{"on": a.cfg.DiscordOn, "id": a.cfg.DiscordID, "doing": a.cfg.Doing,
-			"detail": a.cfg.Detail, "note": a.discordNote},
+			"detail": a.cfg.Detail, "hover": a.cfg.Hover, "badge": a.cfg.Badge, "crew": a.cfg.Crew,
+			"crew_max": a.cfg.CrewMax, "show": a.cfg.Show, "badges": discord.Badges, "note": a.discordNote, "since": since},
 		"settings": map[string]any{"port": a.cfg.Port, "has_passphrase": a.cfg.passphrase != "",
 			"passphrase_saved": len(a.cfg.Secret) > 0},
 	})
@@ -314,7 +320,18 @@ func (a *App) handler() http.Handler {
 	mux.HandleFunc("GET /app.css", func(w http.ResponseWriter, r *http.Request) { page(w, "app.css", "text/css; charset=utf-8") })
 	mux.HandleFunc("GET /icon.ico", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/x-icon")
-		w.Write(a.icon)
+		b, _ := a.assets.ReadFile("assets/icon.ico")
+		w.Write(b)
+	})
+	mux.HandleFunc("GET /art/{name}", func(w http.ResponseWriter, r *http.Request) {
+		b, err := a.assets.ReadFile("assets/discord/" + r.PathValue("name"))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+		w.Write(b)
 	})
 	mux.HandleFunc("GET /events", a.events)
 	mux.HandleFunc("POST /passphrase", post(func(in struct {
@@ -345,20 +362,35 @@ func (a *App) handler() http.Handler {
 		return a.cfg.save()
 	}))
 	mux.HandleFunc("POST /discord", post(func(in struct {
-		On                bool
-		ID, Doing, Detail string
+		On                              bool
+		ID, Doing, Detail, Hover, Badge string
+		Crew, CrewMax                   int
+		Show                            string
 	}) error {
 		in.ID = strings.TrimSpace(in.ID)
 		if in.ID != "" && !discordID.MatchString(in.ID) {
 			return errors.New("a Discord application ID is a number with 17 to 20 digits")
 		}
-		if len([]rune(in.Doing)) > 128 || len([]rune(in.Detail)) > 128 {
-			return errors.New("each line of your status has at most 128 characters")
+		for _, s := range []string{in.Doing, in.Detail, in.Hover} {
+			if len([]rune(s)) > 128 {
+				return errors.New("each text on your card has at most 128 characters")
+			}
+		}
+		if in.Badge != "" && discord.FindBadge(in.Badge) == nil {
+			return errors.New("that badge doesn't exist")
+		}
+		if in.Crew < 0 || in.CrewMax > 100 || (in.Crew > 0 && in.CrewMax < in.Crew) {
+			return errors.New("the crew size must be at least the number of people aboard, and at most 100")
+		}
+		if in.Show != "doing" && in.Show != "detail" && in.Show != "name" {
+			return errors.New("choose what your short status shows")
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
 		a.cfg.DiscordOn, a.cfg.DiscordID = in.On, in.ID
 		a.cfg.Doing, a.cfg.Detail = strings.TrimSpace(in.Doing), strings.TrimSpace(in.Detail)
+		a.cfg.Hover, a.cfg.Badge, a.cfg.Show = strings.TrimSpace(in.Hover), in.Badge, in.Show
+		a.cfg.Crew, a.cfg.CrewMax = in.Crew, in.CrewMax
 		return a.cfg.save()
 	}))
 	mux.HandleFunc("POST /clear-stats", post(func(struct{}) error {

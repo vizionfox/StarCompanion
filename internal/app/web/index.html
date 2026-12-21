@@ -58,16 +58,35 @@
       <h2>Discord</h2>
       <p id="discord-note" role="status"></p>
       <form id="discord-form">
-        <label class="check"><input type="checkbox" name="on"> Show my status on Discord</label>
+        <label class="check"><input type="checkbox" name="on"> Show my card on Discord</label>
+        <fieldset><legend>Badge</legend><div id="badges"></div></fieldset>
         <label>What you're doing <input name="doing" maxlength="128" placeholder="Hauling cargo"></label>
-        <div id="ideas" aria-label="Ideas"></div>
         <label>More detail <input name="detail" maxlength="128" placeholder="Room for one more"></label>
-        <button class="primary">Save status</button>
+        <label>Text when hovering over the logo <input name="hover" maxlength="128" placeholder="StarCompanion"></label>
+        <div class="pair">
+          <label>Crew aboard <input name="crew" type="number" min="0" max="100"></label>
+          <label>Crew size <input name="crew_max" type="number" min="0" max="100"></label>
+        </div>
+        <label>Short status in friends' lists
+          <select name="show"><option value="doing">What you're doing</option><option value="detail">More detail</option><option value="name">StarCompanion</option></select>
+        </label>
+        <button class="primary">Save card</button>
         <p class="error" role="alert"></p>
       </form>
-      <h3>Automatic status preview</h3>
-      <div id="card"><b id="card-one"></b><span id="card-two"></span></div>
-      <p class="quiet">Only you can see this preview. CIG's terms keep telemetry on your PC unless its documentation permits sharing, so friends see the status you write above.</p>
+      <h3>Your card</h3>
+      <div class="card" id="card-mine">
+        <p>Playing</p>
+        <div class="art"><img class="logo" src="art/logo.png" alt=""><img class="badge" alt=""></div>
+        <div class="lines"><b>StarCompanion</b><span></span><span></span><time></time></div>
+      </div>
+      <p class="quiet" id="card-short"></p>
+      <h3>Automatic card</h3>
+      <div class="card" id="card-auto">
+        <p>Playing</p>
+        <div class="art"><img class="logo" src="art/logo.png" alt=""><img class="badge" alt=""></div>
+        <div class="lines"><b>StarCompanion</b><span></span><span></span><time></time></div>
+      </div>
+      <p class="quiet">Only you can see the automatic card. CIG's terms keep telemetry on your PC unless its documentation permits sharing, so friends see the card you set up above.</p>
     </section>
   </div>
 

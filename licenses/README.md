@@ -13,3 +13,8 @@ in `StarCitizen-Developer-Terms.txt`, and CIG's notice is in
 
 Those terms allow only free, non-commercial Star Citizen projects. Read them
 before you fork this project.
+
+The badges in `assets/discord` use Material Design Icons 7.4.47 by Pictogrammers
+(pictogrammers.com), under the Apache 2.0 licence in
+`Material-Design-Icons-LICENSE.txt` and `Apache-2.0.txt`. The icons were
+recoloured and placed on a coloured background.

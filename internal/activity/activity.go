@@ -33,6 +33,7 @@ type Now struct {
 	Ship     string   `json:"ship"`
 	Place    string   `json:"place"`
 	Route    []string `json:"route"`
+	Badge    string   `json:"badge"` // picture for the card, see assets/discord
 }
 
 // Life is what the player's last life event left them in.
@@ -69,8 +70,19 @@ func (l Life) Next(frame telemetry.Msg) Life {
 	return l
 }
 
+var badges = map[Kind]string{Foot: "foot", EVA: "eva", Flying: "flying", Driving: "driving",
+	Quantum: "quantum", Turret: "turret", Down: "medical"}
+
 // Describe puts one frame into words.
 func Describe(f telemetry.Msg, life Life) Now {
+	n := describe(f, life)
+	if n.Badge == "" {
+		n.Badge = badges[n.Kind]
+	}
+	return n
+}
+
+func describe(f telemetry.Msg, life Life) Now {
 	switch f.Msg("game").Str("state") {
 	case "front_end", "unspecified", "":
 		return Now{Kind: Menu, Headline: "In the main menu"}
@@ -123,11 +135,12 @@ func Describe(f telemetry.Msg, life Life) Now {
 // built for it. A ship missing here just reads as flying: add its name.
 var jobs = map[string]struct {
 	verb  string
+	badge string
 	ships []string
 }{
-	"mining":  {"Mining in", []string{"prospector", "mole", "golem", "roc", "arrastra", "orion"}},
-	"salvage": {"Salvaging in", []string{"vulture", "reclaimer", "fortune", "salvation"}},
-	"refuel":  {"Refuelling with", []string{"starfarer", "vulcan"}},
+	"mining":  {"Mining in", "mining", []string{"prospector", "mole", "golem", "roc", "arrastra", "orion"}},
+	"salvage": {"Salvaging in", "salvaging", []string{"vulture", "reclaimer", "fortune", "salvation"}},
+	"refuel":  {"Refuelling with", "", []string{"starfarer", "vulcan"}},
 }
 
 func builtFor(v telemetry.Msg, ships []string) bool {
@@ -174,7 +187,7 @@ func seated(n *Now, st, v telemetry.Msg, turret bool) {
 	}
 	mode := st.Str("operator_mode")
 	if job, ok := jobs[mode]; ok && builtFor(v, job.ships) {
-		n.Headline = job.verb + " " + ship
+		n.Headline, n.Badge = job.verb+" "+ship, job.badge
 		return
 	}
 	if mode == "scanning" {
@@ -183,7 +196,7 @@ func seated(n *Now, st, v telemetry.Msg, turret bool) {
 	}
 	switch {
 	case role == "crew":
-		n.Kind, n.Headline = Seated, "Crewing "+ship
+		n.Kind, n.Headline, n.Badge = Seated, "Crewing "+ship, "crew"
 	case v.Msg("flight", "state").Bool("is_landed") && !ground:
 		n.Headline = "Landed in " + ship
 	case ground:
