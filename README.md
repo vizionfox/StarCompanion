@@ -35,9 +35,20 @@ Closing the window ends the program.
 
 ### Discord
 
-Create an application named `StarCompanion` at
-[discord.com/developers](https://discord.com/developers/applications), copy its
-Application ID, and paste it under **Settings**. The ID isn't a secret.
+Set up your card in the **Discord** panel and tick **Show my card on Discord**.
+It is off until you do. You need the Discord desktop app, and activity sharing
+turned on in Discord's settings.
+
+**Optional: a different name on your card.** The card says StarCompanion, and you
+don't need to set up anything for that. To show another name:
+
+1. Create an application with that name at
+   [discord.com/developers](https://discord.com/developers/applications).
+2. Copy its Application ID. It isn't a secret, but never share the client secret
+   or a bot token.
+3. Paste it under **Settings > Custom Discord application ID**.
+
+Clear the box to go back to StarCompanion.
 
 Your ship and location don't go to Discord. [Why](docs/discord.md).
 

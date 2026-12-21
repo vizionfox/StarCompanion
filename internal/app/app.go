@@ -224,15 +224,16 @@ func (a *App) presence() {
 		s := discord.Status{Doing: a.cfg.Doing, Detail: a.cfg.Detail, Hover: a.cfg.Hover, Badge: a.cfg.Badge,
 			Crew: a.cfg.Crew, CrewMax: a.cfg.CrewMax, Show: a.cfg.Show, Since: since}
 		a.mu.Unlock()
+		if appID == "" {
+			appID = discord.DefaultAppID
+		}
 
 		note := ""
 		switch {
 		case !on:
 			note = "off"
-		case appID == "":
-			note = "Add a Discord application ID in Settings to share your status."
 		case since.IsZero():
-			note = "Your status shows once Star Citizen is running."
+			note = "Your card shows once Star Citizen is running."
 		}
 		if note != "" || id != appID {
 			if c != nil {
@@ -368,6 +369,9 @@ func (a *App) handler() http.Handler {
 		Show                            string
 	}) error {
 		in.ID = strings.TrimSpace(in.ID)
+		if in.ID == discord.DefaultAppID {
+			in.ID = ""
+		}
 		if in.ID != "" && !discordID.MatchString(in.ID) {
 			return errors.New("a Discord application ID is a number with 17 to 20 digits")
 		}

@@ -71,6 +71,10 @@ type Client struct {
 	party string // Discord treats people with the same id as one group
 }
 
+// DefaultAppID is StarCompanion's application at Discord, which gives the card
+// its name. It is public, not a secret.
+const DefaultAppID = "1584665459276390584"
+
 // ErrNotRunning means that no Discord app answered.
 var ErrNotRunning = errors.New("Discord isn't running on this PC")
 

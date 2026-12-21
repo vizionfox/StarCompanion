@@ -106,10 +106,14 @@ function rank(id, map, empty) {
   rebuild(id, top, () => top.length ? top.map(([n, t]) => { const li = el('li'); li.append(el('span', n), el('span', t)); return li; }) : [el('li', empty)]);
 }
 
+const appName = () => state.discord.id ? 'Your application\'s name' : 'StarCompanion';
+
 // One Discord card. Discord cuts long lines, so hovering shows the whole text.
 function card(id, c) {
   const box = $(id), [one, two] = box.querySelectorAll('.lines span'), pic = box.querySelector('.badge');
   setText(one, c.one); setText(two, c.two);
+  // Only Discord knows the name of a custom application.
+  setText(box.querySelector('b'), appName());
   one.title = c.one; two.title = c.two;
   box.querySelector('.foot').classList.toggle('crew', !!c.crew); // with a crew, the timer shares the line
   box.querySelector('.logo').title = c.hover || 'StarCompanion';
@@ -133,7 +137,7 @@ function draft() {
 function cards() {
   const d = draft(), crew = d.Crew > 0 && d.CrewMax >= d.Crew, two = d.Detail || (crew ? 'In a crew' : '');
   card('card-mine', { one: d.Doing, two: two + (crew ? ` (${d.Crew} of ${d.CrewMax})` : ''), hover: d.Hover, badge: d.Badge, crew });
-  const short = (d.Show === 'doing' && d.Doing) || (d.Show === 'detail' && two) || 'StarCompanion';
+  const short = (d.Show === 'doing' && d.Doing) || (d.Show === 'detail' && two) || appName();
   const s = state.discord;
   const changed = d.Doing !== s.doing || d.Detail !== s.detail || d.Hover !== s.hover || d.Badge !== s.badge || d.Crew !== s.crew || d.CrewMax !== s.crew_max || d.Show !== s.show;
   setText($('card-short'), `Short status: ${short}.` + (changed ? ' Not saved yet.' : ''));

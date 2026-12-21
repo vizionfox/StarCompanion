@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/vizionfox/StarCompanion/internal/discord"
 	"github.com/vizionfox/StarCompanion/internal/stats"
 	"github.com/vizionfox/StarCompanion/internal/winsys"
 )
@@ -16,7 +17,7 @@ type config struct {
 	Port      int    `json:"port"`
 	Secret    []byte `json:"passphrase_protected,omitempty"` // encrypted for this Windows user
 	DiscordOn bool   `json:"discord_on"`
-	DiscordID string `json:"discord_application_id"`
+	DiscordID string `json:"discord_application_id"` // empty for StarCompanion's own
 	Doing     string `json:"discord_doing"`
 	Detail    string `json:"discord_detail"`
 	Hover     string `json:"discord_hover"`
@@ -38,6 +39,9 @@ func loadConfig(dir string) config {
 	}
 	if c.Port < 1024 || c.Port > 65535 {
 		c.Port = defaultPort
+	}
+	if c.DiscordID == discord.DefaultAppID {
+		c.DiscordID = ""
 	}
 	if len(c.Secret) > 0 {
 		if p, err := winsys.Unprotect(c.Secret); err == nil {
